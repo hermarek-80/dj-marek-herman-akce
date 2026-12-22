@@ -125,7 +125,14 @@
   .search-box input::placeholder{color:var(--muted);}
 
   /* table */
-  table{width:100%; border-collapse:collapse;}
+  table{width:100%; border-collapse:collapse; table-layout:fixed;}
+  col.col-date{width:100px;}
+  col.col-name{width:28%;}
+  col.col-place{width:18%;}
+  col.col-fee{width:120px;}
+  col.col-type{width:130px;}
+  col.col-contact{width:180px;}
+  tbody td{overflow-wrap:break-word;}
   thead th{
     text-align:left; font-size:12px; letter-spacing:0.04em; text-transform:uppercase;
     color:var(--muted); font-weight:600; padding:0 14px 12px; border-bottom:0.5px solid var(--line);
@@ -207,6 +214,14 @@
       </div>
     </div>
     <table>
+      <colgroup>
+        <col class="col-date">
+        <col class="col-name">
+        <col class="col-place">
+        <col class="col-fee">
+        <col class="col-type">
+        <col class="col-contact">
+      </colgroup>
       <thead>
         <tr>
           <th data-key="date">Datum <span class="arrow"></span></th>
