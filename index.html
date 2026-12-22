@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Přehled akcí — DJ Marek Herman</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D0B10;
+    --bg-alt:#161219;
+    --bg-alt-2:#1D1822;
+    --gold:#D9A54E;
+    --gold-light:#F0C987;
+    --gold-dim:#8A6A34;
+    --gold-wash:rgba(217,165,78,0.12);
+    --rose:#E2495F;
+    --ink:#F3EFE7;
+    --muted:#A39DAE;
+    --line:rgba(243,239,231,0.14);
+    --good:#3FAE6A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Poppins', sans-serif; font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  a{color:inherit;}
+
+  header.page{
+    padding:48px 0 32px; border-bottom:0.5px solid var(--line);
+    background:linear-gradient(180deg, var(--bg-alt-2) 0%, var(--bg) 100%);
+  }
+  header.page .eyebrow{
+    color:var(--gold); font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase;
+    font-weight:600; margin-bottom:10px;
+  }
+  header.page h1{font-size:clamp(28px,4vw,38px); font-weight:700; letter-spacing:-0.01em;}
+  header.page p{color:var(--muted); margin-top:8px; font-size:14.5px; max-width:560px;}
+
+  section{padding:40px 0;}
+  section + section{border-top:0.5px solid var(--line);}
+
+  /* KPI row */
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .kpi-tile{
+    background:var(--bg-alt); border:0.5px solid var(--line); border-radius:10px;
+    padding:20px 22px;
+  }
+  .kpi-label{color:var(--muted); font-size:13px; margin-bottom:10px;}
+  .kpi-value{font-size:28px; font-weight:700; color:var(--ink); font-variant-numeric:proportional-nums;}
+  .kpi-sub{color:var(--gold-dim); font-size:12.5px; margin-top:6px;}
+
+  /* charts */
+  .chart-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:24px; margin-top:28px;}
+  .chart-card{
+    background:var(--bg-alt); border:0.5px solid var(--line); border-radius:10px;
+    padding:24px;
+  }
+  .chart-card h3{font-size:15px; font-weight:600; margin-bottom:4px;}
+  .chart-card .chart-sub{color:var(--muted); font-size:12.5px; margin-bottom:20px;}
+
+  .bar-row{display:flex; align-items:flex-end; gap:18px; height:160px; padding:0 4px;}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; position:relative;}
+  .bar-val{font-size:12.5px; color:var(--ink); margin-bottom:6px; font-weight:600; font-variant-numeric:tabular-nums;}
+  .bar{
+    width:100%; max-width:46px; border-radius:4px 4px 0 0;
+    background:var(--gold-dim);
+    transition:background 0.15s ease;
+    cursor:default;
+  }
+  .bar.future{background:transparent; border:1.5px dashed var(--gold-dim); border-bottom:none;}
+  .bar-col:hover .bar{background:var(--gold);}
+  .bar-label{color:var(--muted); font-size:12.5px; margin-top:10px;}
+  .bar-col .tooltip{
+    position:absolute; bottom:calc(100% + 28px); left:50%; transform:translateX(-50%);
+    background:var(--bg-alt-2); border:0.5px solid var(--line); border-radius:6px;
+    padding:8px 11px; font-size:12px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity 0.12s ease; z-index:5; box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  }
+  .bar-col:hover .tooltip{opacity:1;}
+  .tooltip .t-val{color:var(--gold); font-weight:600;}
+
+  .rank-row{display:flex; align-items:center; gap:14px; margin-bottom:16px;}
+  .rank-row:last-child{margin-bottom:0;}
+  .rank-name{width:84px; min-width:84px; font-size:13px; color:var(--ink);}
+  .rank-track{flex:1; height:16px; background:rgba(243,239,231,0.06); border-radius:4px; overflow:hidden; position:relative;}
+  .rank-fill{height:100%; border-radius:4px; background:var(--gold-dim); transition:width 0.3s ease;}
+  .rank-val{width:36px; text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums;}
+
+  /* filters */
+  .filter-row{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-bottom:24px;
+  }
+  .seg{display:flex; border:0.5px solid var(--line); border-radius:8px; overflow:hidden;}
+  .seg button{
+    background:transparent; border:none; color:var(--muted); font-family:inherit;
+    font-size:13px; padding:9px 14px; cursor:pointer; transition:background 0.15s, color 0.15s;
+    border-right:0.5px solid var(--line);
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--gold-wash); color:var(--gold-light);}
+  .seg button:hover:not(.active){background:rgba(243,239,231,0.04); color:var(--ink);}
+  .search-box{
+    position:relative; margin-left:auto;
+  }
+  .search-box input{
+    background:var(--bg-alt); border:0.5px solid var(--line); border-radius:8px;
+    color:var(--ink); font-family:inherit; font-size:13.5px; padding:9px 14px 9px 34px;
+    width:260px; outline:none;
+  }
+  .search-box input:focus{border-color:var(--gold-dim);}
+  .search-box svg{
+    position:absolute; left:11px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; stroke:var(--muted); fill:none; stroke-width:2;
+  }
+  .search-box input::placeholder{color:var(--muted);}
+
+  /* table */
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    text-align:left; font-size:12px; letter-spacing:0.04em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; padding:0 14px 12px; border-bottom:0.5px solid var(--line);
+    cursor:pointer; user-select:none; white-space:nowrap;
+  }
+  thead th:hover{color:var(--ink);}
+  thead th.sorted{color:var(--gold);}
+  thead th .arrow{font-size:10px; margin-left:4px; opacity:0.7;}
+  tbody td{
+    padding:13px 14px; border-bottom:0.5px solid var(--line); font-size:13.5px; vertical-align:top;
+  }
+  tbody tr{transition:background 0.1s ease;}
+  tbody tr:hover{background:rgba(243,239,231,0.03);}
+  tbody tr.future td{color:var(--ink);}
+  tbody tr.past td{color:var(--muted);}
+  tbody tr.past .ev-name{color:#D8D2E4;}
+  .ev-name{color:var(--ink); font-weight:500;}
+  .ev-note{color:var(--gold-dim); font-size:12px; margin-top:3px;}
+  .fee{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink);}
+  .fee.na{color:var(--muted); font-weight:400;}
+  .type-pill{
+    display:inline-block; padding:3px 9px; border-radius:100px; font-size:11.5px;
+    border:0.5px solid var(--gold-dim); color:var(--gold-light);
+  }
+  .upcoming-tag{
+    display:inline-block; background:var(--gold); color:#241A08; font-size:10.5px; font-weight:700;
+    padding:2px 7px; border-radius:100px; margin-left:8px; letter-spacing:0.02em;
+    text-transform:uppercase; vertical-align:middle;
+  }
+  .empty-row td{text-align:center; color:var(--muted); padding:40px; font-size:13.5px;}
+
+  footer.page{
+    text-align:center; color:var(--muted); font-size:12.5px; padding:36px 0 0;
+  }
+
+  @media (max-width:860px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .chart-grid{grid-template-columns:1fr;}
+    .search-box{margin-left:0; width:100%;}
+    .search-box input{width:100%;}
+    table{font-size:12.5px;}
+    thead th:nth-child(3), tbody td:nth-child(3){display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <div class="wrap">
+    <div class="eyebrow">Interní přehled · neveřejné</div>
+    <h1>Přehled akcí 2024–2027</h1>
+    <p>Všechny odehrané i domluvené akce na jednom místě — s honoráři, místy konání a variantami. Data z tabulky doplněná a opravená podle kalendáře.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kpi-row" id="kpiRow"></div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Tržby podle roku</h3>
+        <div class="chart-sub">Součet známých honorářů (Kč)</div>
+        <div class="bar-row" id="yearChart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Typy akcí</h3>
+        <div class="chart-sub">Počet akcí podle typu — aktuální výběr</div>
+        <div id="typeChart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="filter-row">
+      <div class="seg" id="yearSeg"></div>
+      <div class="seg" id="typeSeg"></div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="Hledat jméno / místo…">
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th data-key="date">Datum <span class="arrow"></span></th>
+          <th data-key="name">Akce <span class="arrow"></span></th>
+          <th data-key="place">Místo <span class="arrow"></span></th>
+          <th data-key="fee">Honorář <span class="arrow"></span></th>
+          <th data-key="type">Typ <span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="page">
+  <div class="wrap">Interní nástroj DJ Marek Herman — poslední aktualizace dat podle kalendáře.</div>
+</footer>
+
+<script>
+const EVENTS = [{"date": "2024-01-25", "year": 2024, "name": "Slunečnice – Flip", "place": "Zlín", "fee": 0, "type": "firemni", "note": null}, {"date": "2024-01-27", "year": 2024, "name": "Ples Staré Město", "place": "Staré Město", "fee": 5000, "type": "ples", "note": null}, {"date": "2024-02-10", "year": 2024, "name": "Oslava Václavek", "place": "Fryšták", "fee": 3000, "type": "oslava", "note": null}, {"date": "2024-02-17", "year": 2024, "name": "Oslava Dolanský", "place": "RS Trnava", "fee": 6000, "type": "oslava", "note": null}, {"date": "2024-02-24", "year": 2024, "name": "Oslava Dolník", "place": "Bistro pod sadem, Zlín", "fee": 6000, "type": "oslava", "note": null}, {"date": "2024-03-01", "year": 2024, "name": "Ples Otrokovice", "place": "Otrokovická beseda", "fee": 3000, "type": "ples", "note": null}, {"date": "2024-03-09", "year": 2024, "name": "Ples Přerov", "place": "Přerov", "fee": 4000, "type": "ples", "note": null}, {"date": "2024-04-12", "year": 2024, "name": "Oslava Žlutava", "place": "Žlutava", "fee": 5000, "type": "oslava", "note": null}, {"date": "2024-04-20", "year": 2024, "name": "Svatba Křižka", "place": "Zádveřice", "fee": 8000, "type": "svatba", "note": null}, {"date": "2024-04-27", "year": 2024, "name": "Svatba Hublarová", "place": "Velehrad", "fee": 8000, "type": "svatba", "note": null}, {"date": "2024-05-04", "year": 2024, "name": "Svatba Čepica", "place": "U Barcuchů, Zlín", "fee": 5000, "type": "svatba", "note": null}, {"date": "2024-05-25", "year": 2024, "name": "Oslava Matůšů", "place": "Slušovice", "fee": 6000, "type": "oslava", "note": null}, {"date": "2024-06-07", "year": 2024, "name": "Oslava Koupaliště Sazovice", "place": "Sazovice", "fee": 8000, "type": "oslava", "note": null}, {"date": "2024-06-08", "year": 2024, "name": "Svatba Karča – Hvozdná", "place": "Divadlo Hvozdná", "fee": 5000, "type": "svatba", "note": null}, {"date": "2024-06-13", "year": 2024, "name": "Tescoma", "place": "Zlín", "fee": 8000, "type": "firemni", "note": null}, {"date": "2024-06-14", "year": 2024, "name": "Greiner", "place": "Liptál", "fee": 10000, "type": "firemni", "note": null}, {"date": "2024-06-15", "year": 2024, "name": "Svatba Matyáštík", "place": "Luhačovice", "fee": 10000, "type": "svatba", "note": null}, {"date": "2024-06-29", "year": 2024, "name": "Oslava – Lukov", "place": "Lukov", "fee": 7000, "type": "oslava", "note": null}, {"date": "2024-07-20", "year": 2024, "name": "Svatba Ajglová – Trnava", "place": "RS Trnava", "fee": 8000, "type": "svatba", "note": null}, {"date": "2024-08-03", "year": 2024, "name": "Svatba Nováková – Velehrad", "place": "Velehrad", "fee": 10000, "type": "svatba", "note": null}, {"date": "2024-08-10", "year": 2024, "name": "Oslava Valašská Polanka", "place": "Valašská Polanka", "fee": 8000, "type": "oslava", "note": null}, {"date": "2024-08-17", "year": 2024, "name": "Svatba Husková – Trnava", "place": "RS Trnava", "fee": 8000, "type": "svatba", "note": null}, {"date": "2024-09-04", "year": 2024, "name": "OXALIS", "place": "Brno", "fee": 8000, "type": "firemni", "note": null}, {"date": "2024-09-07", "year": 2024, "name": "mmCité", "place": "Uherské Hradiště", "fee": 10000, "type": "firemni", "note": null}, {"date": "2024-09-21", "year": 2024, "name": "Oslava Maršálková – Zlín", "place": "U Barcuchů, Zlín", "fee": 7000, "type": "oslava", "note": null}, {"date": "2024-09-28", "year": 2024, "name": "Oslava – Mladcová", "place": "Zlín", "fee": 7000, "type": "oslava", "note": null}, {"date": "2024-10-05", "year": 2024, "name": "Svatba Marci", "place": "Zádveřice", "fee": 9000, "type": "svatba", "note": null}, {"date": "2024-10-19", "year": 2024, "name": "Svatba Mrázková – Zlín", "place": "Penzion UNO, Zlín", "fee": 10000, "type": "svatba", "note": null}, {"date": "2024-11-30", "year": 2024, "name": "Oslava Bartek – Hvozdná", "place": "Divadlo Hvozdná", "fee": 3000, "type": "oslava", "note": null}, {"date": "2024-12-07", "year": 2024, "name": "Svatba Bočková – Trnava", "place": "RS Trnava", "fee": 8000, "type": "svatba", "note": null}, {"date": "2024-12-13", "year": 2024, "name": "Top Natur", "place": "Galerie Desítka, Zlín", "fee": 8000, "type": "firemni", "note": null}, {"date": "2024-12-20", "year": 2024, "name": "Wrapstyle", "place": "Zlín", "fee": 0, "type": "firemni", "note": null}, {"date": "2025-01-04", "year": 2025, "name": "Oslava Gabriel Cahajla", "place": "Kavárna Továrna Zlín", "fee": 9000, "type": "oslava", "note": null}, {"date": "2025-01-25", "year": 2025, "name": "Oslava Michal Drha", "place": "Divadlo Hvozdná", "fee": 5000, "type": "oslava", "note": null}, {"date": "2025-03-15", "year": 2025, "name": "Maškarní ples Lukov", "place": "Lukov", "fee": 7500, "type": "ples", "note": null}, {"date": "2025-03-21", "year": 2025, "name": "Party", "place": "Kino hospůdka, Zlín", "fee": 5000, "type": "firemni", "note": null}, {"date": "2025-03-29", "year": 2025, "name": "Oslava Jitka Hurtová", "place": "RS Trnava", "fee": 5000, "type": "oslava", "note": null}, {"date": "2025-04-05", "year": 2025, "name": "Oslava Petra Kloudová", "place": "MSI Restaurace Zlín", "fee": 7000, "type": "oslava", "note": null}, {"date": "2025-04-26", "year": 2025, "name": "Oslava Goišová", "place": "Žlutava", "fee": 5000, "type": "oslava", "note": null}, {"date": "2025-05-02", "year": 2025, "name": "Oslava Javorovi", "place": "Divadlo Hvozdná", "fee": 5000, "type": "oslava", "note": null}, {"date": "2025-05-10", "year": 2025, "name": "Svatba Mikoška", "place": "Tuskulum Lukov", "fee": 10000, "type": "svatba", "note": null}, {"date": "2025-05-16", "year": 2025, "name": "Oslava Cibulková", "place": "Hasičárna Novesta, Zlín", "fee": 8000, "type": "oslava", "note": null}, {"date": "2025-05-23", "year": 2025, "name": "Oslava MUDr. Čamborová", "place": "", "fee": 8000, "type": "oslava", "note": "od Pavly Dostálové"}, {"date": "2025-06-06", "year": 2025, "name": "Svatba Krieglerová", "place": "Liptál", "fee": 7000, "type": "svatba", "note": null}, {"date": "2025-06-07", "year": 2025, "name": "Svatba Wolfová", "place": "Tuskulum Lukov", "fee": 10000, "type": "svatba", "note": "od Pavly Dostálové"}, {"date": "2025-06-12", "year": 2025, "name": "Tescoma", "place": "Zlín", "fee": 8000, "type": "firemni", "note": "agentura Velryba"}, {"date": "2025-06-14", "year": 2025, "name": "Oslava Dagmar Kovaříková", "place": "Hotel Monde", "fee": 8000, "type": "oslava", "note": null}, {"date": "2025-06-20", "year": 2025, "name": "Greiner", "place": "Liptál", "fee": 10000, "type": "firemni", "note": null}, {"date": "2025-06-21", "year": 2025, "name": "Holešovská Regata", "place": "Holešov", "fee": null, "type": "firemni", "note": "barter"}, {"date": "2025-07-05", "year": 2025, "name": "Oslava Macková", "place": "Na Chochole, Zádveřice", "fee": 10000, "type": "oslava", "note": null}, {"date": "2025-07-12", "year": 2025, "name": "Koktejl Party", "place": "Kino hospůdka, Zlín", "fee": 5000, "type": "firemni", "note": null}, {"date": "2025-07-19", "year": 2025, "name": "Svatba Matis", "place": "Žítková", "fee": 11000, "type": "svatba", "note": null}, {"date": "2025-08-30", "year": 2025, "name": "Svatba Divílek", "place": "", "fee": 10000, "type": "svatba", "note": "přes Honzu Holcmana"}, {"date": "2025-09-05", "year": 2025, "name": "Oslava Švehlíková", "place": "Lhota u Vizovic", "fee": null, "type": "oslava", "note": null}, {"date": "2025-09-06", "year": 2025, "name": "Svatba Šubertová", "place": "Hotel Buchlov", "fee": 12000, "type": "svatba", "note": null}, {"date": "2025-09-13", "year": 2025, "name": "mmCité", "place": "Uherské Hradiště", "fee": 10000, "type": "firemni", "note": null}, {"date": "2025-09-18", "year": 2025, "name": "LaVite Opening", "place": "Brno", "fee": 9000, "type": "firemni", "note": null}, {"date": "2025-09-20", "year": 2025, "name": "Zemědělský den", "place": "Zádveřice", "fee": 9000, "type": "firemni", "note": null}, {"date": "2025-09-20", "year": 2025, "name": "Svatba Gerychová", "place": "RS Trnava", "fee": 8000, "type": "svatba", "note": null}, {"date": "2025-09-27", "year": 2025, "name": "Kino Party", "place": "Kino hospůdka, Zlín", "fee": 5000, "type": "firemni", "note": null}, {"date": "2025-10-04", "year": 2025, "name": "Oslava Ivča", "place": "Divadlo Hvozdná", "fee": null, "type": "oslava", "note": null}, {"date": "2025-10-24", "year": 2025, "name": "Večer školy Orbis Pictus", "place": "KUC Zlín", "fee": 10000, "type": "firemni", "note": "agentura Velryba"}, {"date": "2025-11-14", "year": 2025, "name": "Večírek KNTB Dětské", "place": "U Barcuchů", "fee": 8000, "type": "firemni", "note": "od Pavly Dostálové"}, {"date": "2025-11-15", "year": 2025, "name": "Oslava Mašláňová", "place": "Fryšták", "fee": 7000, "type": "oslava", "note": null}, {"date": "2025-11-22", "year": 2025, "name": "Oslava 50 Míškovice", "place": "Míškovice", "fee": 8000, "type": "oslava", "note": null}, {"date": "2025-12-06", "year": 2025, "name": "Kino Party", "place": "Kino hospůdka, Zlín", "fee": 5000, "type": "firemni", "note": null}, {"date": "2025-12-12", "year": 2025, "name": "mmCité", "place": "Uherské Hradiště", "fee": 12000, "type": "firemni", "note": null}, {"date": "2025-12-19", "year": 2025, "name": "Večírek KNTB Neurologie", "place": "Přístav Zlín", "fee": 7000, "type": "firemni", "note": null}, {"date": "2026-01-02", "year": 2026, "name": "Večírek Steza", "place": "Novesta Zlín", "fee": 10000, "type": "firemni", "note": null}, {"date": "2026-01-03", "year": 2026, "name": "Oslava Lenka Polášková", "place": "Divadlo Hvozdná", "fee": null, "type": "oslava", "note": null}, {"date": "2026-01-17", "year": 2026, "name": "Oslava 60 Petr Závada", "place": "Divadlo Hvozdná", "fee": 5000, "type": "oslava", "note": null}, {"date": "2026-01-31", "year": 2026, "name": "Ples Lukov", "place": "KD Lukov", "fee": 8000, "type": "ples", "note": "Trnkovjanka"}, {"date": "2026-02-14", "year": 2026, "name": "Oslava Iveta Marčíková", "place": "Míškovice", "fee": 8000, "type": "oslava", "note": null}, {"date": "2026-03-07", "year": 2026, "name": "Svatba Anička Kovaříková", "place": "Zádveřice", "fee": 10000, "type": "svatba", "note": "aparatura o den dřív + cimbálovka"}, {"date": "2026-03-13", "year": 2026, "name": "Oslava Kino Hospůdka", "place": "Kino hospůdka, Zlín", "fee": 3000, "type": "oslava", "note": null}, {"date": "2026-03-28", "year": 2026, "name": "Svatba Anastasia Altunina", "place": "Určice", "fee": 12000, "type": "svatba", "note": "varianta Standart"}, {"date": "2026-04-11", "year": 2026, "name": "Svatba Čambor", "place": "Na Kašpárkách, Kašava", "fee": 12000, "type": "svatba", "note": "od Pavly Dostálové"}, {"date": "2026-04-17", "year": 2026, "name": "Oslava 3x30 Hvozdná", "place": "Divadlo Hvozdná", "fee": 0, "type": "oslava", "note": null}, {"date": "2026-04-17", "year": 2026, "name": "K+K+G 90", "place": "Divadlo Hvozdná", "fee": 0, "type": "firemni", "note": "zdarma, pro kamarády"}, {"date": "2026-04-25", "year": 2026, "name": "Oslava Kažulíková", "place": "Přístav Zlín", "fee": 6000, "type": "oslava", "note": null}, {"date": "2026-04-30", "year": 2026, "name": "Oslava Jurášková", "place": "Golf Klub Kostelec", "fee": 8000, "type": "oslava", "note": null}, {"date": "2026-05-02", "year": 2026, "name": "Svatba Bazelová", "place": "Pivovar Vraník", "fee": 11000, "type": "svatba", "note": "varianta Party, 80 hostů"}, {"date": "2026-05-08", "year": 2026, "name": "Oslava Staněk", "place": "U Staňků, Kostelec", "fee": 10000, "type": "oslava", "note": "Martin Staněk"}, {"date": "2026-05-20", "year": 2026, "name": "Svatba Holeňáková", "place": "Nový Dvůr, Lhotka u Přerova", "fee": 13000, "type": "svatba", "note": null}, {"date": "2026-05-30", "year": 2026, "name": "Oslava Zinrákovi", "place": "Hotel Rusava", "fee": 10000, "type": "oslava", "note": null}, {"date": "2026-06-06", "year": 2026, "name": "Svatba Michaela Slováčková", "place": "Patriot Camp, Držková", "fee": 12000, "type": "svatba", "note": "varianta Standart"}, {"date": "2026-06-07", "year": 2026, "name": "AWL", "place": "Otrokovice", "fee": 3000, "type": "firemni", "note": null}, {"date": "2026-06-10", "year": 2026, "name": "Vibe Zlín", "place": "Zlín", "fee": null, "type": "firemni", "note": null}, {"date": "2026-06-12", "year": 2026, "name": "Večírek OXALIS", "place": "Lípa", "fee": 10000, "type": "firemni", "note": null}, {"date": "2026-06-13", "year": 2026, "name": "Oslava Steigerová", "place": "U Staňků, Kostelec", "fee": 12500, "type": "oslava", "note": null}, {"date": "2026-06-19", "year": 2026, "name": "Holešovská Regata", "place": "Holešov", "fee": 5000, "type": "firemni", "note": null}, {"date": "2026-06-27", "year": 2026, "name": "Svatba Jakub Magda", "place": "Lomnička, Brno-venkov", "fee": 13000, "type": "svatba", "note": "varianta Párty + ubytování"}, {"date": "2026-07-03", "year": 2026, "name": "Vibe Zlín – Party", "place": "Zlín", "fee": null, "type": "firemni", "note": null}, {"date": "2026-07-11", "year": 2026, "name": "Svatba Michaela Malčíková", "place": "Pivovar Vraník", "fee": 14500, "type": "svatba", "note": "varianta Exclusive, 90 hostů"}, {"date": "2026-07-25", "year": 2026, "name": "Oslava Gábina Jechová", "place": "Knihovna Malenovice", "fee": 9000, "type": "oslava", "note": null}, {"date": "2026-08-01", "year": 2026, "name": "Svatba Veronika Šupáková", "place": "Zámeček Strání", "fee": 15000, "type": "svatba", "note": "80 hostů, bez dětí"}, {"date": "2026-08-07", "year": 2026, "name": "Zábava Hvozdná", "place": "Hvozdná", "fee": 4000, "type": "oslava", "note": null}, {"date": "2026-08-15", "year": 2026, "name": "Pštros", "place": "", "fee": null, "type": "firemni", "note": null}, {"date": "2026-08-26", "year": 2026, "name": "Svatba Michaela Vaculíková", "place": "Nový Dvůr, Lhotka u Přerova", "fee": 12000, "type": "svatba", "note": "varianta PARTY"}, {"date": "2026-08-29", "year": 2026, "name": "Oslava Stanislav Janota", "place": "Bělov", "fee": 12000, "type": "oslava", "note": null}, {"date": "2026-09-05", "year": 2026, "name": "Svatba Rumíšková", "place": "Kamínka", "fee": 10000, "type": "svatba", "note": "varianta Standart"}, {"date": "2026-09-12", "year": 2026, "name": "mmCité", "place": "Slovácké slavnosti, Uherské Hradiště", "fee": 12000, "type": "firemni", "note": null}, {"date": "2026-09-19", "year": 2026, "name": "Svatba Filip Ouroda", "place": "Pravčice", "fee": 14500, "type": "svatba", "note": "varianta Exclusive i s obřadem"}, {"date": "2026-09-26", "year": 2026, "name": "Svatba Adéla Hořáková", "place": "Pivovar Vraník", "fee": 14500, "type": "svatba", "note": "varianta Exclusive"}, {"date": "2026-10-10", "year": 2026, "name": "Večírek TopNatur", "place": "Kavárna Továrna", "fee": 10000, "type": "firemni", "note": null}, {"date": "2026-10-12", "year": 2026, "name": "Dentimed firemka", "place": "Resort Říčky, Orlické hory", "fee": 12000, "type": "firemni", "note": null}, {"date": "2026-10-24", "year": 2026, "name": "Oslava Přístav", "place": "Přístav Zlín", "fee": 8000, "type": "oslava", "note": null}, {"date": "2026-10-31", "year": 2026, "name": "Svatba Vaculčík", "place": "Dvůr Honětice", "fee": 13000, "type": "svatba", "note": "varianta Párty"}, {"date": "2026-11-07", "year": 2026, "name": "Oslava Michal Pelc 50", "place": "Restaurace Msi Zlín", "fee": 10000, "type": "oslava", "note": "bratr od Petry Kloudové"}, {"date": "2026-11-20", "year": 2026, "name": "Večírek Teplárna Zlín", "place": "U Barcuchů, Zlín", "fee": 10000, "type": "firemni", "note": null}, {"date": "2026-11-27", "year": 2026, "name": "Večírek Město Zlín", "place": "Kongresové centrum Zlín", "fee": 10000, "type": "firemni", "note": null}, {"date": "2026-12-04", "year": 2026, "name": "Oslava Laďa Kříž 50", "place": "Divadlo Hvozdná", "fee": 5000, "type": "oslava", "note": null}, {"date": "2026-12-05", "year": 2026, "name": "Vibe Zlín", "place": "Zlín", "fee": null, "type": "firemni", "note": null}, {"date": "2026-12-11", "year": 2026, "name": "Večírek Explicit Reality", "place": "Budova NWT", "fee": 13000, "type": "firemni", "note": null}, {"date": "2026-12-18", "year": 2026, "name": "Večírek Cardbox", "place": "", "fee": 10000, "type": "firemni", "note": null}, {"date": "2027-01-04", "year": 2027, "name": "Večírek Steza Zlín", "place": "", "fee": null, "type": "firemni", "note": null}, {"date": "2027-02-06", "year": 2027, "name": "Oslava 50 Novosadová", "place": "Březnice", "fee": 8000, "type": "oslava", "note": null}, {"date": "2027-02-26", "year": 2027, "name": "Oslava Šošolíková", "place": "Restaurace U Staňků, Kostelec", "fee": 8000, "type": "oslava", "note": null}, {"date": "2027-04-03", "year": 2027, "name": "Oslava Jaroslav Všetička 40", "place": "", "fee": 18000, "type": "oslava", "note": "varianta Exclusive"}, {"date": "2027-04-24", "year": 2027, "name": "Svatba Veronika Badalová", "place": "Hotel Buchlov", "fee": null, "type": "svatba", "note": "od Pavly Dostálové"}, {"date": "2027-05-01", "year": 2027, "name": "Svatba Matysová", "place": "Na Kašpárkách, Kašava", "fee": 18000, "type": "svatba", "note": "celý den, obřad 12:00, 80 hostů"}, {"date": "2027-06-01", "year": 2027, "name": "Svatba Monika Klempířová", "place": "Na Kašpárkách, Kašava", "fee": 18000, "type": "svatba", "note": "varianta Exclusive, česko-holandská svatba"}, {"date": "2027-06-05", "year": 2027, "name": "Svatba Hudečková", "place": "Na Kašpárkách, Kašava", "fee": 14000, "type": "svatba", "note": null}, {"date": "2027-06-11", "year": 2027, "name": "Oslava Olga Juříková", "place": "Divadlo Hvozdná", "fee": null, "type": "oslava", "note": null}, {"date": "2027-06-26", "year": 2027, "name": "Svatba Jana Vaverková", "place": "Zámecká Oranžerie Habrovany", "fee": 15000, "type": "svatba", "note": "varianta Standart"}, {"date": "2027-07-17", "year": 2027, "name": "Svatba Adéla Krajčíová", "place": "Choryňský mlýn", "fee": 18000, "type": "svatba", "note": "varianta Exclusive"}, {"date": "2027-08-07", "year": 2027, "name": "Svatba Gajuzurová", "place": "Hotel Tuskulum, Lukov", "fee": 15000, "type": "svatba", "note": "varianta Standart"}, {"date": "2027-08-14", "year": 2027, "name": "Svatba Ondřej Javora", "place": "Mlýn Davídkov", "fee": null, "type": "svatba", "note": "+ kapela Otázka času"}, {"date": "2027-08-21", "year": 2027, "name": "Svatba Radek Kašpárek", "place": "Přílepy", "fee": null, "type": "svatba", "note": "varianta Standart"}, {"date": "2027-09-04", "year": 2027, "name": "Svatba Lucie Šalamounová", "place": "Hospůdka Pod Rablinů, Kašava", "fee": null, "type": "svatba", "note": null}, {"date": "2027-09-11", "year": 2027, "name": "Svatba Vendula Řezníčková", "place": "Hotel Tuskulum, Lukov", "fee": null, "type": "svatba", "note": "od Pavly Dostálové"}, {"date": "2027-09-18", "year": 2027, "name": "Zemědělský den", "place": "Zádveřice", "fee": null, "type": "firemni", "note": null}, {"date": "2027-09-18", "year": 2027, "name": "Svatba Magdaléna Radoňová", "place": "Zádveřice", "fee": 12000, "type": "svatba", "note": null}, {"date": "2027-09-25", "year": 2027, "name": "Svatba Petra Slotová", "place": "Ekofarma Sádky, Kunovice", "fee": 13000, "type": "svatba", "note": "varianta Párty"}, {"date": "2027-11-19", "year": 2027, "name": "Večírek KNTB – dětské odd.", "place": "U Barcuchů, Zlín", "fee": null, "type": "firemni", "note": null}, {"date": "2027-12-17", "year": 2027, "name": "Večírek Cardbox", "place": "", "fee": 10000, "type": "firemni", "note": null}];
+
+const TYPE_LABEL = {svatba:"Svatba", oslava:"Oslava", ples:"Ples", firemni:"Firemní / jiné"};
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const todayStr = TODAY.toISOString().slice(0,10);
+
+let state = { year: "all", type: "all", search: "", sortKey: "date", sortDir: 1 };
+
+function fmtDate(iso){
+  const [y,m,d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}
+function fmtMoney(n){
+  if (n === null || n === undefined) return null;
+  return n.toLocaleString("cs-CZ") + " Kč";
+}
+
+function filtered(){
+  return EVENTS.filter(e=>{
+    if (state.year !== "all" && String(e.year) !== state.year) return false;
+    if (state.type !== "all" && e.type !== state.type) return false;
+    if (state.search){
+      const q = state.search.toLowerCase();
+      if (!e.name.toLowerCase().includes(q) && !e.place.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderKPIs(list){
+  const totalFee = list.reduce((s,e)=> s + (e.fee||0), 0);
+  const known = list.filter(e=> e.fee !== null && e.fee !== undefined);
+  const avg = known.length ? Math.round(totalFee / known.length) : 0;
+  const future = list.filter(e=> e.date >= todayStr).length;
+  const el = document.getElementById("kpiRow");
+  el.innerHTML = "";
+  const tiles = [
+    ["Počet akcí", list.length, null],
+    ["Tržby (známé honoráře)", fmtMoney(totalFee), null],
+    ["Průměrný honorář", fmtMoney(avg), `z ${known.length} akcí se známou cenou`],
+    ["Nadcházející akce", future, "od dnešního dne"],
+  ];
+  tiles.forEach(([label,val,sub])=>{
+    const d = document.createElement("div");
+    d.className = "kpi-tile";
+    d.innerHTML = `<div class="kpi-label">${label}</div><div class="kpi-value">${val}</div>${sub?`<div class="kpi-sub">${sub}</div>`:""}`;
+    el.appendChild(d);
+  });
+}
+
+function renderYearChart(){
+  const years = [2024,2025,2026,2027];
+  const el = document.getElementById("yearChart");
+  el.innerHTML = "";
+  const totals = years.map(y=> EVENTS.filter(e=>e.year===y).reduce((s,e)=>s+(e.fee||0),0));
+  const max = Math.max(...totals, 1);
+  years.forEach((y,i)=>{
+    const total = totals[i];
+    const h = Math.max(6, Math.round((total/max)*132));
+    const isFuture = y > TODAY.getFullYear() || (y === TODAY.getFullYear() && false);
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    col.innerHTML = `
+      <div class="tooltip">${y}: <span class="t-val">${fmtMoney(total)}</span></div>
+      <div class="bar-val">${(total/1000).toFixed(0)}K</div>
+      <div class="bar ${y > TODAY.getFullYear() ? 'future' : ''}" style="height:${h}px"></div>
+      <div class="bar-label">${y}</div>`;
+    el.appendChild(col);
+  });
+}
+
+function renderTypeChart(list){
+  const el = document.getElementById("typeChart");
+  el.innerHTML = "";
+  const order = ["svatba","oslava","firemni","ples"];
+  const counts = order.map(t=> list.filter(e=>e.type===t).length);
+  const max = Math.max(...counts, 1);
+  order.forEach((t,i)=>{
+    const c = counts[i];
+    const pct = Math.max(2, Math.round((c/max)*100));
+    const row = document.createElement("div");
+    row.className = "rank-row";
+    row.innerHTML = `
+      <div class="rank-name">${TYPE_LABEL[t]}</div>
+      <div class="rank-track"><div class="rank-fill" style="width:${pct}%"></div></div>
+      <div class="rank-val">${c}</div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderSegs(){
+  const years = ["all","2024","2025","2026","2027"];
+  const yearSeg = document.getElementById("yearSeg");
+  yearSeg.innerHTML = "";
+  years.forEach(y=>{
+    const b = document.createElement("button");
+    b.textContent = y === "all" ? "Všechny roky" : y;
+    if (state.year === y) b.classList.add("active");
+    b.onclick = ()=>{ state.year = y; renderAll(); };
+    yearSeg.appendChild(b);
+  });
+
+  const types = [["all","Vše"],["svatba","Svatby"],["oslava","Oslavy"],["ples","Plesy"],["firemni","Firemní"]];
+  const typeSeg = document.getElementById("typeSeg");
+  typeSeg.innerHTML = "";
+  types.forEach(([key,label])=>{
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (state.type === key) b.classList.add("active");
+    b.onclick = ()=>{ state.type = key; renderAll(); };
+    typeSeg.appendChild(b);
+  });
+}
+
+function renderTable(list){
+  const sorted = [...list].sort((a,b)=>{
+    let av = a[state.sortKey], bv = b[state.sortKey];
+    if (state.sortKey === "fee"){ av = av ?? -1; bv = bv ?? -1; }
+    if (av < bv) return -1 * state.sortDir;
+    if (av > bv) return 1 * state.sortDir;
+    return 0;
+  });
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+  if (!sorted.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Žádné akce neodpovídají filtru.</td></tr>`;
+  } else {
+    sorted.forEach(e=>{
+      const tr = document.createElement("tr");
+      const isFuture = e.date >= todayStr;
+      tr.className = isFuture ? "future" : "past";
+      const nameCell = document.createElement("td");
+      const nameDiv = document.createElement("div");
+      nameDiv.className = "ev-name";
+      nameDiv.textContent = e.name;
+      nameCell.appendChild(nameDiv);
+      if (isFuture){
+        const tag = document.createElement("span");
+        tag.className = "upcoming-tag";
+        tag.textContent = "brzy";
+        nameCell.firstChild.appendChild(tag);
+      }
+      if (e.note){
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "ev-note";
+        noteDiv.textContent = e.note;
+        nameCell.appendChild(noteDiv);
+      }
+      const feeTd = document.createElement("td");
+      if (e.fee === null || e.fee === undefined){
+        feeTd.innerHTML = `<span class="fee na">—</span>`;
+      } else {
+        feeTd.innerHTML = `<span class="fee">${fmtMoney(e.fee)}</span>`;
+      }
+      tr.innerHTML = `
+        <td>${fmtDate(e.date)}</td>
+        <td></td>
+        <td>${e.place || "—"}</td>
+        <td></td>
+        <td><span class="type-pill">${TYPE_LABEL[e.type]}</span></td>`;
+      tr.children[1].replaceWith(nameCell);
+      tr.children[2]; // place already set
+      const feeIndex = 3;
+      tr.children[feeIndex].replaceWith(feeTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.querySelectorAll("thead th").forEach(th=>{
+    th.classList.toggle("sorted", th.dataset.key === state.sortKey);
+    th.querySelector(".arrow").textContent = th.dataset.key === state.sortKey ? (state.sortDir===1?"↑":"↓") : "";
+  });
+}
+
+function renderAll(){
+  renderSegs();
+  const list = filtered();
+  renderKPIs(list);
+  renderYearChart();
+  renderTypeChart(list);
+  renderTable(list);
+}
+
+document.querySelectorAll("thead th").forEach(th=>{
+  th.addEventListener("click", ()=>{
+    const key = th.dataset.key;
+    if (state.sortKey === key) state.sortDir *= -1;
+    else { state.sortKey = key; state.sortDir = 1; }
+    renderTable(filtered());
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", (e)=>{
+  state.search = e.target.value;
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
