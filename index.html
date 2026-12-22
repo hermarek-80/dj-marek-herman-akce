@@ -274,8 +274,9 @@ function filtered(){
 
 function renderKPIs(list){
   const totalFee = list.reduce((s,e)=> s + (e.fee||0), 0);
-  const known = list.filter(e=> e.fee !== null && e.fee !== undefined);
-  const avg = known.length ? Math.round(totalFee / known.length) : 0;
+  // exclude unknown AND zero-fee (free/barter) gigs so they don't drag the average down
+  const known = list.filter(e=> e.fee !== null && e.fee !== undefined && e.fee > 0);
+  const avg = known.length ? Math.round(known.reduce((s,e)=>s+e.fee,0) / known.length) : 0;
   const future = list.filter(e=> e.date >= todayStr).length;
   const el = document.getElementById("kpiRow");
   el.innerHTML = "";
