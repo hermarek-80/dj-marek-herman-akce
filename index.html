@@ -144,18 +144,13 @@
   tbody tr.past .ev-name{color:#D8D2E4;}
   .ev-name{color:var(--ink); font-weight:500;}
   .ev-note{color:var(--gold-dim); font-size:12px; margin-top:3px;}
-  .ev-contact{color:var(--muted); font-size:12px; margin-top:2px;}
   .fee{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink);}
   .fee.na{color:var(--muted); font-weight:400;}
   .type-pill{
     display:inline-block; padding:3px 9px; border-radius:100px; font-size:11.5px;
     border:0.5px solid var(--gold-dim); color:var(--gold-light);
   }
-  .upcoming-tag{
-    display:inline-block; background:var(--gold); color:#241A08; font-size:10.5px; font-weight:700;
-    padding:2px 7px; border-radius:100px; margin-left:8px; letter-spacing:0.02em;
-    text-transform:uppercase; vertical-align:middle;
-  }
+  .contact-cell{color:var(--muted); font-size:13px;}
   .empty-row td{text-align:center; color:var(--muted); padding:40px; font-size:13.5px;}
 
   footer.page{
@@ -169,6 +164,7 @@
     .search-box input{width:100%;}
     table{font-size:12.5px;}
     thead th:nth-child(3), tbody td:nth-child(3){display:none;}
+    thead th:nth-child(6), tbody td:nth-child(6){display:none;}
   }
 </style>
 </head>
@@ -218,6 +214,7 @@
           <th data-key="place">Místo <span class="arrow"></span></th>
           <th data-key="fee">Honorář <span class="arrow"></span></th>
           <th data-key="type">Typ <span class="arrow"></span></th>
+          <th data-key="contact">Kontakt <span class="arrow"></span></th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -349,6 +346,7 @@ function renderTable(list){
   const sorted = [...list].sort((a,b)=>{
     let av = a[state.sortKey], bv = b[state.sortKey];
     if (state.sortKey === "fee"){ av = av ?? -1; bv = bv ?? -1; }
+    if (state.sortKey === "contact"){ av = av ?? ""; bv = bv ?? ""; }
     if (av < bv) return -1 * state.sortDir;
     if (av > bv) return 1 * state.sortDir;
     return 0;
@@ -356,7 +354,7 @@ function renderTable(list){
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
   if (!sorted.length){
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Žádné akce neodpovídají filtru.</td></tr>`;
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">Žádné akce neodpovídají filtru.</td></tr>`;
   } else {
     sorted.forEach(e=>{
       const tr = document.createElement("tr");
@@ -367,23 +365,11 @@ function renderTable(list){
       nameDiv.className = "ev-name";
       nameDiv.textContent = e.name;
       nameCell.appendChild(nameDiv);
-      if (isFuture){
-        const tag = document.createElement("span");
-        tag.className = "upcoming-tag";
-        tag.textContent = "brzy";
-        nameCell.firstChild.appendChild(tag);
-      }
       if (e.note){
         const noteDiv = document.createElement("div");
         noteDiv.className = "ev-note";
         noteDiv.textContent = e.note;
         nameCell.appendChild(noteDiv);
-      }
-      if (e.contact){
-        const contactDiv = document.createElement("div");
-        contactDiv.className = "ev-contact";
-        contactDiv.textContent = "Kontakt: " + e.contact;
-        nameCell.appendChild(contactDiv);
       }
       const feeTd = document.createElement("td");
       if (e.fee === null || e.fee === undefined){
@@ -391,16 +377,21 @@ function renderTable(list){
       } else {
         feeTd.innerHTML = `<span class="fee">${fmtMoney(e.fee)}</span>`;
       }
+      const contactTd = document.createElement("td");
+      contactTd.className = "contact-cell";
+      contactTd.textContent = e.contact || "—";
       tr.innerHTML = `
         <td>${fmtDate(e.date)}</td>
         <td></td>
         <td>${e.place || "—"}</td>
         <td></td>
-        <td><span class="type-pill">${TYPE_LABEL[e.type]}</span></td>`;
+        <td><span class="type-pill">${TYPE_LABEL[e.type]}</span></td>
+        <td></td>`;
       tr.children[1].replaceWith(nameCell);
       tr.children[2]; // place already set
       const feeIndex = 3;
       tr.children[feeIndex].replaceWith(feeTd);
+      tr.children[5].replaceWith(contactTd);
       tbody.appendChild(tr);
     });
   }
